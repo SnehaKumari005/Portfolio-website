@@ -535,10 +535,10 @@ function initParticleField() {
             homeX: x,
             homeY: y,
             circleAngle: Math.random() * Math.PI * 2,
-            circleDist: 18 + Math.pow(Math.random(), 0.78) * 118,
+            circleDist: 14 + Math.pow(Math.random(), 0.78) * 76,
             vx: 0,
             vy: 0,
-            r: 1.0 + Math.random() * 1.65,
+            r: 0.85 + Math.random() * 1.25,
             cluster: 0
         };
     }
@@ -548,29 +548,29 @@ function initParticleField() {
         points.length = 0;
         centroids.length = 0;
 
-        // Lush multi-layered clouds across the right side (+ soft ones near name/left) ~320 points on desktop
+        // Compact, dense multi-layered clouds across the right side (+ soft ones near name/left)
         const blobs = width < 1024
             ? [
-                { x: width * 0.22, y: height * 0.22, s: 45, n: 16 },
-                { x: width * 0.45, y: height * 0.20, s: 52, n: 22 },
-                { x: width * 0.76, y: height * 0.22, s: 58, n: 26 },
-                { x: width * 0.85, y: height * 0.40, s: 54, n: 24 },
-                { x: width * 0.28, y: height * 0.54, s: 44, n: 16 },
-                { x: width * 0.70, y: height * 0.54, s: 58, n: 26 }
+                { x: width * 0.24, y: height * 0.24, s: 32, n: 14 },
+                { x: width * 0.46, y: height * 0.22, s: 36, n: 18 },
+                { x: width * 0.76, y: height * 0.22, s: 40, n: 22 },
+                { x: width * 0.84, y: height * 0.38, s: 38, n: 20 },
+                { x: width * 0.28, y: height * 0.52, s: 32, n: 14 },
+                { x: width * 0.70, y: height * 0.52, s: 40, n: 22 }
             ]
             : [
-                { x: width * 0.26, y: height * 0.40, s: 42, n: 14 },
-                { x: width * 0.42, y: height * 0.26, s: 64, n: 24 },
-                { x: width * 0.54, y: height * 0.20, s: 68, n: 26 },
-                { x: width * 0.68, y: height * 0.22, s: 72, n: 28 },
-                { x: width * 0.86, y: height * 0.22, s: 74, n: 28 },
-                { x: width * 0.46, y: height * 0.50, s: 62, n: 22 },
-                { x: width * 0.60, y: height * 0.46, s: 68, n: 24 },
-                { x: width * 0.86, y: height * 0.48, s: 74, n: 28 },
-                { x: width * 0.46, y: height * 0.76, s: 64, n: 24 },
-                { x: width * 0.62, y: height * 0.80, s: 70, n: 26 },
-                { x: width * 0.78, y: height * 0.78, s: 76, n: 28 },
-                { x: width * 0.90, y: height * 0.76, s: 70, n: 24 }
+                { x: width * 0.30, y: height * 0.40, s: 30, n: 12 },
+                { x: width * 0.46, y: height * 0.26, s: 42, n: 22 },
+                { x: width * 0.56, y: height * 0.22, s: 46, n: 24 },
+                { x: width * 0.70, y: height * 0.24, s: 48, n: 26 },
+                { x: width * 0.86, y: height * 0.24, s: 48, n: 26 },
+                { x: width * 0.48, y: height * 0.50, s: 42, n: 20 },
+                { x: width * 0.62, y: height * 0.48, s: 46, n: 22 },
+                { x: width * 0.85, y: height * 0.48, s: 48, n: 24 },
+                { x: width * 0.50, y: height * 0.74, s: 44, n: 22 },
+                { x: width * 0.64, y: height * 0.78, s: 46, n: 24 },
+                { x: width * 0.78, y: height * 0.76, s: 48, n: 24 },
+                { x: width * 0.88, y: height * 0.74, s: 46, n: 22 }
             ];
 
         for (let b = 0; b < blobs.length; b++) {
@@ -580,12 +580,12 @@ function initParticleField() {
             }
         }
 
-        // Extra scattered mid-field points so every cluster feels rich and full ("bhara bhara")
-        const extraPoints = width < 1024 ? 18 : 48;
+        // Subtle mid-field points so clusters stay rich without stretching across the whole screen
+        const extraPoints = width < 1024 ? 12 : 28;
         for (let i = 0; i < extraPoints; i++) {
-            const px = (width < 1024 ? width * 0.16 : width * 0.36) + Math.random() * (width * (width < 1024 ? 0.78 : 0.58));
-            const py = bounds.minY + Math.random() * Math.max(80, bounds.maxY - bounds.minY);
-            points.push(createDataPoint(px, py, bounds, px, py, 20));
+            const px = (width < 1024 ? width * 0.2 : width * 0.42) + Math.random() * (width * (width < 1024 ? 0.68 : 0.48));
+            const py = bounds.minY + 25 + Math.random() * Math.max(80, bounds.maxY - bounds.minY - 50);
+            points.push(createDataPoint(px, py, bounds, px, py, 16));
         }
 
         const seeds = width < 1024
@@ -614,6 +614,53 @@ function initParticleField() {
         }
     }
 
+    const skillsNodes = [];
+
+    function initSkillsConstellation() {
+        skillsNodes.length = 0;
+        const clusterCount = width < 768 ? 5 : 9;
+        const perCluster = width < 768 ? 5 : 6;
+
+        // Grouped mini-clusters so clear triangle / mesh clusters appear across the Skills background
+        for (let c = 0; c < clusterCount; c++) {
+            const cx = 50 + Math.random() * Math.max(80, width - 100);
+            const cy = 95 + Math.random() * Math.max(120, height - 130);
+            for (let j = 0; j < perCluster; j++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 0.12 + Math.random() * 0.22;
+                const offsetA = Math.random() * Math.PI * 2;
+                const offsetD = 18 + Math.random() * 85;
+                skillsNodes.push({
+                    x: Math.min(width - 15, Math.max(15, cx + Math.cos(offsetA) * offsetD)),
+                    y: Math.min(height - 20, Math.max(85, cy + Math.sin(offsetA) * offsetD)),
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    baseVx: Math.cos(angle) * speed,
+                    baseVy: Math.sin(angle) * speed,
+                    r: 1.2 + Math.random() * 1.4,
+                    colorIndex: (c + j) % 2
+                });
+            }
+        }
+
+        // Additional drifting nodes bridging between clusters
+        const extra = width < 768 ? 14 : 26;
+        for (let i = 0; i < extra; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = 0.14 + Math.random() * 0.24;
+            skillsNodes.push({
+                x: Math.random() * width,
+                y: 80 + Math.random() * Math.max(120, height - 100),
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed,
+                baseVx: Math.cos(angle) * speed,
+                baseVy: Math.sin(angle) * speed,
+                r: 1.1 + Math.random() * 1.3,
+                colorIndex: i % 2
+            });
+        }
+    }
+
     function resizeCanvas() {
         width = window.innerWidth;
         height = window.innerHeight;
@@ -624,11 +671,17 @@ function initParticleField() {
         canvas.style.height = `${height}px`;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         initKMeans();
+        initSkillsConstellation();
     }
 
     function isHomeActive() {
         const homeEl = document.getElementById("home");
         return Boolean(homeEl && homeEl.classList.contains("active"));
+    }
+
+    function isSkillsActive() {
+        const skillsEl = document.getElementById("skills");
+        return Boolean(skillsEl && skillsEl.classList.contains("active"));
     }
 
     const customCursor = document.getElementById("custom-cursor");
@@ -676,13 +729,13 @@ function initParticleField() {
 
         for (let i = 0; i < addCount; i++) {
             const angle = Math.random() * Math.PI * 2;
-            const spread = 10 + Math.random() * 54;
+            const spread = 8 + Math.random() * 38;
             const px = Math.min(bounds.maxX, Math.max(bounds.minX, e.clientX + Math.cos(angle) * spread));
             const py = Math.min(bounds.maxY, Math.max(bounds.minY, e.clientY + Math.sin(angle) * spread));
             if (points.length >= maxPoints) {
                 points.shift();
             }
-            points.push(createDataPoint(px, py, bounds, e.clientX, e.clientY, 54));
+            points.push(createDataPoint(px, py, bounds, e.clientX, e.clientY, 38));
         }
 
         // Gently shift nearest centroid slightly to absorb & stretch toward the new mini-cloud
@@ -701,21 +754,6 @@ function initParticleField() {
             cent.targetY = (cent.y + e.clientY) * 0.5;
         }
     });
-
-    function drawBackgroundGrid(isLight, bounds) {
-        const spacing = 30;
-        for (let gx = spacing / 2; gx < width; gx += spacing) {
-            const xFade = width < 1024 ? 0.85 : getLeftAttenuation(gx, height * 0.5, bounds);
-            const alpha = xFade * (isLight ? 0.065 : 0.105);
-            if (alpha < 0.012) continue;
-            ctx.fillStyle = isLight
-                ? `rgba(15, 23, 42, ${alpha.toFixed(3)})`
-                : `rgba(148, 163, 184, ${alpha.toFixed(3)})`;
-            for (let gy = spacing / 2; gy < height; gy += spacing) {
-                ctx.fillRect(gx, gy, 1.2, 1.2);
-            }
-        }
-    }
 
     function shiftOneCentroid(bounds) {
         const c = centroids[shiftIndex % K];
@@ -835,34 +873,130 @@ function initParticleField() {
         ctx.globalAlpha = alpha;
 
         ctx.beginPath();
-        ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+        ctx.arc(cx, cy, 19, 0, Math.PI * 2);
         ctx.fillStyle = c.halo;
         ctx.fill();
 
         ctx.beginPath();
-        ctx.arc(cx, cy, 10.5, 0, Math.PI * 2);
+        ctx.arc(cx, cy, 8.5, 0, Math.PI * 2);
         ctx.strokeStyle = c.dot;
-        ctx.lineWidth = 1.6;
+        ctx.lineWidth = 1.4;
         ctx.stroke();
 
         ctx.beginPath();
-        ctx.moveTo(cx - 17, cy);
-        ctx.lineTo(cx - 4.5, cy);
-        ctx.moveTo(cx + 4.5, cy);
-        ctx.lineTo(cx + 17, cy);
-        ctx.moveTo(cx, cy - 17);
-        ctx.lineTo(cx, cy - 4.5);
-        ctx.moveTo(cx, cy + 4.5);
-        ctx.lineTo(cx, cy + 17);
+        ctx.moveTo(cx - 14, cy);
+        ctx.lineTo(cx - 3.5, cy);
+        ctx.moveTo(cx + 3.5, cy);
+        ctx.lineTo(cx + 14, cy);
+        ctx.moveTo(cx, cy - 14);
+        ctx.lineTo(cx, cy - 3.5);
+        ctx.moveTo(cx, cy + 3.5);
+        ctx.lineTo(cx, cy + 14);
         ctx.strokeStyle = c.dot;
-        ctx.lineWidth = 1.5;
+        ctx.lineWidth = 1.3;
         ctx.stroke();
 
         ctx.restore();
     }
 
+    function drawSkillsConstellation(palette) {
+        const maxLinkDist = width < 768 ? 130 : 175;
+
+        for (let i = 0; i < skillsNodes.length; i++) {
+            const n = skillsNodes[i];
+
+            if (!prefersReducedMotion) {
+                if (pointer.active) {
+                    const dx = n.x - pointer.x;
+                    const dy = n.y - pointer.y;
+                    const dist = Math.hypot(dx, dy);
+                    if (dist < 130 && dist > 0.5) {
+                        const falloff = 1 - dist / 130;
+                        n.vx += pointer.vx * falloff * 0.04 + (dx / dist) * falloff * 0.16;
+                        n.vy += pointer.vy * falloff * 0.04 + (dy / dist) * falloff * 0.16;
+                    }
+                }
+
+                n.vx += (n.baseVx - n.vx) * 0.025;
+                n.vy += (n.baseVy - n.vy) * 0.025;
+                n.x += n.vx;
+                n.y += n.vy;
+
+                if (n.x < 10) { n.x = 10; n.vx = Math.abs(n.vx); n.baseVx = Math.abs(n.baseVx); }
+                if (n.x > width - 10) { n.x = width - 10; n.vx = -Math.abs(n.vx); n.baseVx = -Math.abs(n.baseVx); }
+                if (n.y < 80) { n.y = 80; n.vy = Math.abs(n.vy); n.baseVy = Math.abs(n.baseVy); }
+                if (n.y > height - 15) { n.y = height - 15; n.vy = -Math.abs(n.vy); n.baseVy = -Math.abs(n.baseVy); }
+            }
+        }
+
+        // Delicate triangle / mesh constellation links between nearby nodes
+        for (let i = 0; i < skillsNodes.length; i++) {
+            const n1 = skillsNodes[i];
+            const c1 = palette[n1.colorIndex];
+
+            for (let j = i + 1; j < skillsNodes.length; j++) {
+                const n2 = skillsNodes[j];
+                const dx = n1.x - n2.x;
+                if (dx > maxLinkDist || dx < -maxLinkDist) continue;
+                const dy = n1.y - n2.y;
+                if (dy > maxLinkDist || dy < -maxLinkDist) continue;
+
+                const dist = Math.hypot(dx, dy);
+                if (dist < maxLinkDist) {
+                    ctx.save();
+                    ctx.globalAlpha = (1 - dist / maxLinkDist) * 0.72;
+                    ctx.beginPath();
+                    ctx.moveTo(n1.x, n1.y);
+                    ctx.lineTo(n2.x, n2.y);
+                    ctx.strokeStyle = c1.line;
+                    ctx.lineWidth = 0.75;
+                    ctx.stroke();
+                    ctx.restore();
+                }
+            }
+
+            // Connect gently to cursor when hovering near dots
+            if (pointer.active) {
+                const pd = Math.hypot(n1.x - pointer.x, n1.y - pointer.y);
+                if (pd < 135) {
+                    ctx.save();
+                    ctx.globalAlpha = (1 - pd / 135) * 0.65;
+                    ctx.beginPath();
+                    ctx.moveTo(n1.x, n1.y);
+                    ctx.lineTo(pointer.x, pointer.y);
+                    ctx.strokeStyle = c1.line;
+                    ctx.lineWidth = 0.7;
+                    ctx.stroke();
+                    ctx.restore();
+                }
+            }
+        }
+
+        // Draw crisp constellation dot vertices
+        for (let i = 0; i < skillsNodes.length; i++) {
+            const n = skillsNodes[i];
+            const c = palette[n.colorIndex];
+            ctx.save();
+            ctx.globalAlpha = 0.85;
+            ctx.beginPath();
+            ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+            ctx.fillStyle = c.dot;
+            ctx.fill();
+            ctx.restore();
+        }
+    }
+
     function animate(now) {
         ctx.clearRect(0, 0, width, height);
+
+        const isLight = document.body.classList.contains("light-theme");
+        const palette = isLight ? lightPalette : darkPalette;
+
+        if (isSkillsActive()) {
+            drawSkillsConstellation(palette);
+            requestAnimationFrame(animate);
+            return;
+        }
 
         if (!isHomeActive()) {
             requestAnimationFrame(animate);
@@ -870,10 +1004,7 @@ function initParticleField() {
         }
 
         const bounds = getFieldBounds();
-        const isLight = document.body.classList.contains("light-theme");
-        const palette = isLight ? lightPalette : darkPalette;
 
-        drawBackgroundGrid(isLight, bounds);
         updateAndAssignKMeans(bounds, now);
 
         // Draw delicate connecting lines from each point to its assigned centroid
