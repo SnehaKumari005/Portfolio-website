@@ -262,7 +262,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 });
 // Open Resume with visible folder animation
-const RESUME_URL = 'https://docs.google.com/document/d/1yMQKSk45YNzZ8hWdpgQnJ5C6XvHnaGT_/edit?usp=sharing';
+const RESUME_URL = 'Sneha%20CV.pdf';
 let resumeOpening = false;
 
 function openResume() {
